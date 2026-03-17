@@ -39,3 +39,17 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+/app/generated/prisma
+
+# clerk configuration (can include secrets)
+/.clerk/
+
+# mobile (Expo)
+/mobile/node_modules/
+/mobile/.expo/
+/mobile/expo-env.d.ts
+/mobile/.env.local
+
+# desktop (Tauri)
+/src-tauri/target/

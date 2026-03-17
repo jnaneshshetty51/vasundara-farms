@@ -1,0 +1,20 @@
+{
+  "crons": [
+    {
+      "path": "/api/cron/night-audit",
+      "schedule": "59 23 * * *"
+    },
+    {
+      "path": "/api/cron/pre-arrival",
+      "schedule": "0 9 * * *"
+    },
+    {
+      "path": "/api/cron/loyalty-expiry",
+      "schedule": "0 2 1 * *"
+    },
+    {
+      "path": "/api/cron/abandoned-bookings",
+      "schedule": "0 * * * *"
+    }
+  ]
+}

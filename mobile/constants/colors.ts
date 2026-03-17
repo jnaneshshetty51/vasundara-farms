@@ -1,0 +1,27 @@
+export const Colors = {
+  primary: "#4f46e5",
+  primaryDark: "#4338ca",
+  primaryLight: "#6366f1",
+  background: "#f8fafc",
+  card: "#ffffff",
+  border: "#e2e8f0",
+  text: "#0f172a",
+  textSecondary: "#64748b",
+  textMuted: "#94a3b8",
+  success: "#10b981",
+  warning: "#f59e0b",
+  danger: "#ef4444",
+  info: "#3b82f6",
+  // Room statuses
+  available: "#10b981",
+  occupied: "#3b82f6",
+  dirty: "#f59e0b",
+  cleaning: "#8b5cf6",
+  maintenance: "#ef4444",
+  outOfOrder: "#6b7280",
+  // Tab bar
+  tabBar: "#ffffff",
+  tabBarBorder: "#e2e8f0",
+  tabActive: "#4f46e5",
+  tabInactive: "#94a3b8",
+};

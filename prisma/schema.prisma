@@ -1,0 +1,2836 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ─────────────────────────────────────────────────────────────
+// ENUMS
+// ─────────────────────────────────────────────────────────────
+
+enum SystemRole {
+  SUPER_ADMIN
+  RESORT_MANAGER
+  FRONT_DESK
+  HOUSEKEEPING_SUPERVISOR
+  HOUSEKEEPING_STAFF
+  FB_MANAGER
+  FB_STAFF
+  MAINTENANCE_MANAGER
+  MAINTENANCE_STAFF
+  ACCOUNTANT
+  GUEST
+}
+
+enum RoomStatus {
+  AVAILABLE
+  OCCUPIED
+  DIRTY
+  CLEANING
+  INSPECTING
+  MAINTENANCE
+  OUT_OF_ORDER
+}
+
+enum BedType {
+  SINGLE
+  DOUBLE
+  QUEEN
+  KING
+  TWIN
+  BUNK
+  SOFA_BED
+}
+
+enum RoomView {
+  GARDEN
+  POOL
+  SEA
+  MOUNTAIN
+  CITY
+  COURTYARD
+  NONE
+}
+
+enum ReservationStatus {
+  INQUIRY
+  CONFIRMED
+  CHECKED_IN
+  CHECKED_OUT
+  CANCELLED
+  NO_SHOW
+  WAITLISTED
+}
+
+enum BookingSource {
+  DIRECT_WALK_IN
+  DIRECT_PHONE
+  DIRECT_EMAIL
+  WEBSITE
+  OTA_BOOKING
+  OTA_EXPEDIA
+  OTA_AGODA
+  OTA_AIRBNB
+  TRAVEL_AGENT
+  CORPORATE
+  GDS
+  OTHER
+}
+
+enum RatePlanType {
+  ROOM_ONLY
+  BED_AND_BREAKFAST
+  HALF_BOARD
+  FULL_BOARD
+  ALL_INCLUSIVE
+}
+
+enum DayOfWeek {
+  MONDAY
+  TUESDAY
+  WEDNESDAY
+  THURSDAY
+  FRIDAY
+  SATURDAY
+  SUNDAY
+}
+
+enum FolioStatus {
+  OPEN
+  CLOSED
+  VOIDED
+}
+
+enum FolioType {
+  PRIMARY
+  ADDITIONAL
+}
+
+enum FolioItemType {
+  ROOM_CHARGE
+  FB_CHARGE
+  SPA
+  LAUNDRY
+  MINIBAR
+  TELEPHONE
+  TRANSPORT
+  EVENT
+  MISC
+  DISCOUNT
+  TAX
+  SERVICE_CHARGE
+  ADVANCE_DEPOSIT
+  ADVANCE_APPLICATION
+  CREDIT_MEMO
+}
+
+enum PaymentMethod {
+  CASH
+  CREDIT_CARD
+  DEBIT_CARD
+  UPI
+  BANK_TRANSFER
+  TRAVEL_AGENT_VOUCHER
+  CITY_LEDGER
+  STRIPE
+  FOREIGN_CURRENCY
+  COMPLIMENTARY
+}
+
+enum HousekeepingTaskType {
+  CHECKOUT_CLEAN
+  STAYOVER_CLEAN
+  DEEP_CLEAN
+  INSPECTION
+  TURNDOWN
+  SPECIAL_REQUEST
+  MAINTENANCE_CLEAN
+}
+
+enum HousekeepingStatus {
+  PENDING
+  ASSIGNED
+  IN_PROGRESS
+  INSPECTING
+  COMPLETED
+  REJECTED
+  SKIPPED
+}
+
+enum OutletType {
+  RESTAURANT
+  BAR
+  POOL_BAR
+  ROOM_SERVICE
+  BANQUET
+  CAFE
+  SPA_CAFE
+}
+
+enum OrderStatus {
+  NEW
+  PREPARING
+  READY
+  DELIVERED
+  CANCELLED
+}
+
+enum KDSStation {
+  HOT_KITCHEN
+  COLD_KITCHEN
+  BAR
+  BAKERY
+  ROOM_SERVICE
+}
+
+enum WorkOrderStatus {
+  REPORTED
+  ASSIGNED
+  IN_PROGRESS
+  ON_HOLD
+  COMPLETED
+  CANCELLED
+}
+
+enum WorkOrderPriority {
+  EMERGENCY
+  URGENT
+  NORMAL
+  SCHEDULED
+}
+
+enum PurchaseOrderStatus {
+  DRAFT
+  PENDING_APPROVAL
+  APPROVED
+  ORDERED
+  PARTIALLY_RECEIVED
+  RECEIVED
+  CANCELLED
+}
+
+enum StockAdjustmentReason {
+  WASTAGE
+  DAMAGED
+  EXPIRY
+  THEFT
+  CORRECTION
+  OPENING_STOCK
+  OTHER
+}
+
+enum AppointmentStatus {
+  SCHEDULED
+  CONFIRMED
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+  NO_SHOW
+}
+
+enum EventStatus {
+  INQUIRY
+  QUOTED
+  CONFIRMED
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
+enum LoyaltyTier {
+  STANDARD
+  SILVER
+  GOLD
+  PLATINUM
+  DIAMOND
+}
+
+enum LoyaltyTransactionType {
+  EARN_STAY
+  EARN_FB
+  EARN_SPA
+  EARN_EVENT
+  REDEEM
+  EXPIRE
+  ADJUST
+  BONUS
+}
+
+enum NightAuditStatus {
+  PENDING
+  IN_PROGRESS
+  COMPLETED
+  FAILED
+  ROLLED_BACK
+}
+
+enum GuestDocumentType {
+  PASSPORT
+  NATIONAL_ID
+  DRIVERS_LICENSE
+  VISA
+  OTHER
+}
+
+enum CancellationPolicyType {
+  FLEXIBLE
+  MODERATE
+  STRICT
+  NON_REFUNDABLE
+}
+
+enum NotificationType {
+  RESERVATION_CREATED
+  RESERVATION_CANCELLED
+  CHECK_IN
+  CHECK_OUT
+  PAYMENT_RECEIVED
+  MAINTENANCE_ASSIGNED
+  HOUSEKEEPING_TASK
+  NIGHT_AUDIT_COMPLETE
+  LOW_STOCK
+  GUEST_REQUEST
+  WORK_ORDER_UPDATE
+  SPA_APPOINTMENT
+  EVENT_CONFIRMED
+}
+
+// ─────────────────────────────────────────────────────────────
+// RESORT & USERS
+// ─────────────────────────────────────────────────────────────
+
+model Resort {
+  id               String   @id @default(cuid())
+  name             String
+  slug             String   @unique
+  description      String?
+  logoUrl          String?
+  coverImageUrl    String?
+  address          String?
+  city             String?
+  state            String?
+  country          String   @default("India")
+  postalCode       String?
+  phone            String?
+  email            String?
+  website          String?
+  timezone         String   @default("Asia/Kolkata")
+  currency         String   @default("INR")
+  currencySymbol   String   @default("₹")
+  checkInTime      String   @default("14:00")
+  checkOutTime     String   @default("11:00")
+  nightAuditTime   String   @default("23:59")
+  loyaltyEnabled   Boolean  @default(false)
+  pointsPerAmount  Decimal  @default(1) @db.Decimal(10, 4)
+  taxIncluded      Boolean  @default(false)
+  stripeCustomerId String?
+  isActive         Boolean  @default(true)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  staff                Staff[]
+  departments          Department[]
+  buildings            Building[]
+  roomTypes            RoomType[]
+  rooms                Room[]
+  roomAmenities        RoomAmenity[]
+  ratePlans            RatePlan[]
+  rateRules            RateRule[]
+  cancellationPolicies CancellationPolicy[]
+  guests               Guest[]
+  corporateAccounts    CorporateAccount[]
+  reservations         Reservation[]
+  groupReservations    GroupReservation[]
+  folios               Folio[]
+  taxRules             TaxRule[]
+  invoices             Invoice[]
+  housekeepingTasks    HousekeepingTask[]
+  outlets              Outlet[]
+  inventoryCategories  InventoryCategory[]
+  inventoryItems       InventoryItem[]
+  suppliers            Supplier[]
+  purchaseOrders       PurchaseOrder[]
+  workOrders           WorkOrder[]
+  assets               Asset[]
+  vendors              Vendor[]
+  preventiveMaintenance PreventiveMaintenanceSchedule[]
+  spaServices          SpaService[]
+  spaCabins            SpaCabin[]
+  spaAppointments      SpaAppointment[]
+  spaPackages          SpaPackage[]
+  spaVouchers          SpaVoucher[]
+  spaContraindications SpaContraindication[]
+  activities           Activity[]
+  activityGuides       ActivityGuide[]
+  activitySlots        ActivitySlot[]
+  activityBookings     ActivityBooking[]
+  eventVenues          EventVenue[]
+  eventBookings        EventBooking[]
+  nightAuditLogs       NightAuditLog[]
+  notifications        Notification[]
+  activityLogs         ActivityLog[]
+  emailTemplates       EmailTemplate[]
+  resortRoles          ResortRole[]
+  waitlists            Waitlist[]
+  lostAndFound         LostAndFound[]
+  shiftHandovers       ShiftHandover[]
+  safeDeposits         SafeDeposit[]
+  wakeUpCalls          WakeUpCall[]
+  conciergeRequests    ConciergeRequest[]
+  promoCodes           PromoCode[]
+  bookingSessions      BookingSession[]
+  channelConnections   ChannelConnection[]
+  channelRestrictions  ChannelRestriction[]
+  channelPerformance   ChannelPerformance[]
+  overbookingProtections OverbookingProtection[]
+  laundryRecords           LaundryRecord[]
+  ecoStats                 EcoStat[]
+  diningPreferences        DiningPreference[]
+  guestCommunications      GuestCommunication[]
+  digitalCheckins          DigitalCheckin[]
+  roomKeys                 RoomKey[]
+  reviewRequests           ReviewRequest[]
+  loyaltyRewards           LoyaltyReward[]
+  loyaltyRedemptions       LoyaltyRedemption[]
+  conciergeRecommendations ConciergeRecommendation[]
+  guestMessages            GuestMessage[]
+  competitorRates          CompetitorRate[]
+  pricingSuggestions       DynamicPricingSuggestion[]
+  demandForecasts          DemandForecast[]
+}
+
+model User {
+  id           String   @id @default(cuid())
+  clerkId      String   @unique
+  email        String   @unique
+  firstName    String?
+  lastName     String?
+  imageUrl     String?
+  isSuperAdmin Boolean  @default(false)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  staffMembers  Staff[]
+  notifications Notification[]
+  activityLogs  ActivityLog[]
+}
+
+model Staff {
+  id           String     @id @default(cuid())
+  userId       String
+  resortId     String
+  role         SystemRole @default(FRONT_DESK)
+  departmentId String?
+  employeeCode String?
+  jobTitle     String?
+  phone        String?
+  hireDate     DateTime?
+  endDate      DateTime?
+  hourlyRate   Decimal?   @db.Decimal(10, 2)
+  isActive     Boolean    @default(true)
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  user       User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  resort     Resort      @relation(fields: [resortId], references: [id], onDelete: Cascade)
+  department Department? @relation(fields: [departmentId], references: [id])
+
+  assignedHousekeepingTasks  HousekeepingTask[] @relation("HKAssignedTo")
+  inspectedHousekeepingTasks HousekeepingTask[] @relation("HKInspectedBy")
+  assignedWorkOrders         WorkOrder[]        @relation("WOAssignedTo")
+  reportedWorkOrders         WorkOrder[]        @relation("WOReportedBy")
+  therapistProfile           Therapist?
+  activityGuides             ActivityGuide[]
+  payments                   Payment[]          @relation("PaymentCollectedBy")
+  handovers                  ShiftHandover[]
+
+  @@unique([userId, resortId])
+  @@index([resortId, role])
+  @@index([resortId, isActive])
+}
+
+model Department {
+  id        String   @id @default(cuid())
+  resortId  String
+  name      String
+  parentId  String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  resort   Resort       @relation(fields: [resortId], references: [id], onDelete: Cascade)
+  parent   Department?  @relation("DeptHierarchy", fields: [parentId], references: [id])
+  children Department[] @relation("DeptHierarchy")
+  staff    Staff[]
+
+  @@index([resortId])
+}
+
+model ResortRole {
+  id          String     @id @default(cuid())
+  resortId    String
+  name        String
+  description String?
+  baseRole    SystemRole
+  createdAt   DateTime   @default(now())
+
+  resort      Resort           @relation(fields: [resortId], references: [id], onDelete: Cascade)
+  permissions RolePermission[]
+
+  @@unique([resortId, name])
+}
+
+model RolePermission {
+  id           String @id @default(cuid())
+  resortRoleId String
+  resource     String
+  action       String
+  granted      Boolean @default(true)
+
+  resortRole ResortRole @relation(fields: [resortRoleId], references: [id], onDelete: Cascade)
+
+  @@unique([resortRoleId, resource, action])
+}
+
+// ─────────────────────────────────────────────────────────────
+// PROPERTY STRUCTURE
+// ─────────────────────────────────────────────────────────────
+
+model Building {
+  id        String   @id @default(cuid())
+  resortId  String
+  name      String
+  code      String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  resort Resort  @relation(fields: [resortId], references: [id], onDelete: Cascade)
+  floors Floor[]
+  rooms  Room[]
+
+  @@index([resortId])
+}
+
+model Floor {
+  id         String   @id @default(cuid())
+  buildingId String
+  number     Int
+  name       String?
+  createdAt  DateTime @default(now())
+
+  building Building @relation(fields: [buildingId], references: [id], onDelete: Cascade)
+  rooms    Room[]
+
+  @@unique([buildingId, number])
+}
+
+model RoomAmenity {
+  id       String @id @default(cuid())
+  resortId String
+  name     String
+  icon     String?
+
+  resort        Resort            @relation(fields: [resortId], references: [id], onDelete: Cascade)
+  roomTypeLinks RoomTypeAmenity[]
+
+  @@unique([resortId, name])
+}
+
+model RoomType {
+  id             String   @id @default(cuid())
+  resortId       String
+  name           String
+  code           String?
+  description    String?
+  maxOccupancy   Int      @default(2)
+  maxAdults      Int      @default(2)
+  maxChildren    Int      @default(2)
+  bedType        BedType  @default(DOUBLE)
+  sizeSqm        Decimal? @db.Decimal(8, 2)
+  baseRate       Decimal  @db.Decimal(10, 2)
+  extraAdultRate Decimal  @default(0) @db.Decimal(10, 2)
+  extraChildRate Decimal  @default(0) @db.Decimal(10, 2)
+  imageUrls      String[]
+  isActive       Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  resort               Resort                 @relation(fields: [resortId], references: [id], onDelete: Cascade)
+  rooms                Room[]
+  amenities            RoomTypeAmenity[]
+  rateEntries          RateEntry[]
+  reservationRooms     ReservationRoom[]
+  waitlists            Waitlist[]
+  channelMappings      ChannelRoomMapping[]
+  channelRestrictions  ChannelRestriction[]
+  overbookingProtection OverbookingProtection[]
+  pricingSuggestions   DynamicPricingSuggestion[]
+
+  @@unique([resortId, code])
+  @@index([resortId, isActive])
+}
+
+model RoomTypeAmenity {
+  roomTypeId String
+  amenityId  String
+
+  roomType RoomType    @relation(fields: [roomTypeId], references: [id], onDelete: Cascade)
+  amenity  RoomAmenity @relation(fields: [amenityId], references: [id], onDelete: Cascade)
+
+  @@id([roomTypeId, amenityId])
+}
+
+model Room {
+  id               String     @id @default(cuid())
+  resortId         String
+  roomTypeId       String
+  buildingId       String?
+  floorId          String?
+  number           String
+  floor            Int?
+  zone             String?
+  view             RoomView   @default(NONE)
+  status           RoomStatus @default(AVAILABLE)
+  isDND            Boolean    @default(false)
+  isMUR            Boolean    @default(false)
+  isConnecting     Boolean    @default(false)
+  connectingRoomId String?
+  minibarItems     Json?
+  notes            String?
+  isActive         Boolean    @default(true)
+  createdAt        DateTime   @default(now())
+  updatedAt        DateTime   @updatedAt
+
+  resort   Resort    @relation(fields: [resortId], references: [id], onDelete: Cascade)
+  roomType RoomType  @relation(fields: [roomTypeId], references: [id])
+  building Building? @relation(fields: [buildingId], references: [id])
+  floorObj Floor?    @relation(fields: [floorId], references: [id])
+
+  reservationRooms  ReservationRoom[]
+  housekeepingTasks HousekeepingTask[]
+  workOrders        WorkOrder[]
+  minibarRecords    MinibarRecord[]
+  linenRecords      LinenRecord[]
+  safeDeposits      SafeDeposit[]
+  laundryRecords    LaundryRecord[]
+  ecoStats          EcoStat[]
+
+  @@unique([resortId, number])
+  @@index([resortId, status])
+  @@index([resortId, roomTypeId])
+}
+
+// ─────────────────────────────────────────────────────────────
+// RATES & PRICING
+// ─────────────────────────────────────────────────────────────
+
+model RatePlan {
+  id             String       @id @default(cuid())
+  resortId       String
+  name           String
+  code           String?
+  type           RatePlanType @default(ROOM_ONLY)
+  description    String?
+  mealInclusions String[]
+  isDefault      Boolean      @default(false)
+  isActive       Boolean      @default(true)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  resort           Resort               @relation(fields: [resortId], references: [id], onDelete: Cascade)
+  rateEntries      RateEntry[]
+  reservationRooms ReservationRoom[]
+  channelMappings  ChannelRateMapping[]
+
+  @@unique([resortId, code])
+  @@index([resortId, isActive])
+}
+
+model RateEntry {
+  id          String      @id @default(cuid())
+  ratePlanId  String
+  roomTypeId  String
+  startDate   DateTime
+  endDate     DateTime
+  singleRate  Decimal     @db.Decimal(10, 2)
+  doubleRate  Decimal     @db.Decimal(10, 2)
+  daysOfWeek  DayOfWeek[]
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  ratePlan RatePlan @relation(fields: [ratePlanId], references: [id], onDelete: Cascade)
+  roomType RoomType @relation(fields: [roomTypeId], references: [id], onDelete: Cascade)
+
+  @@index([ratePlanId, roomTypeId])
+  @@index([startDate, endDate])
+}
+
+model RateRule {
+  id          String      @id @default(cuid())
+  resortId    String
+  name        String
+  description String?
+  type        String      // SURCHARGE_PERCENT, SURCHARGE_FIXED, DISCOUNT_PERCENT, DISCOUNT_FIXED
+  value       Decimal     @db.Decimal(10, 4)
+  startDate   DateTime?
+  endDate     DateTime?
+  daysOfWeek  DayOfWeek[]
+  minNights   Int?
+  ratePlanIds String[]
+  roomTypeIds String[]
+  isActive    Boolean     @default(true)
+  priority    Int         @default(0)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  resort Resort @relation(fields: [resortId], references: [id], onDelete: Cascade)
+
+  @@index([resortId, isActive])
+}
+
+model CancellationPolicy {
+  id          String                 @id @default(cuid())
+  resortId    String
+  name        String
+  type        CancellationPolicyType
+  description String?
+  refundSlabs Json
+  isDefault   Boolean                @default(false)
+  createdAt   DateTime               @default(now())
+  updatedAt   DateTime               @updatedAt
+
+  resort       Resort        @relation(fields: [resortId], references: [id], onDelete: Cascade)
+  reservations Reservation[]
+
+  @@index([resortId])
+}
+
+// ─────────────────────────────────────────────────────────────
+// GUESTS
+// ─────────────────────────────────────────────────────────────
+
+model Guest {
+  id                 String            @id @default(cuid())
+  resortId           String
+  title              String?
+  firstName          String
+  lastName           String
+  email              String?
+  phone              String?
+  nationality        String?
+  dateOfBirth        DateTime?
+  gender             String?
+  documentType       GuestDocumentType?
+  documentNo         String?
+  documentExpiry     DateTime?
+  address            String?
+  city               String?
+  state              String?
+  country            String?
+  postalCode         String?
+  company            String?
+  isVIP              Boolean           @default(false)
+  vipNotes           String?
+  isBlacklisted      Boolean           @default(false)
+  blacklistReason    String?
+  loyaltyTier        LoyaltyTier       @default(STANDARD)
+  loyaltyPoints      Int               @default(0)
+  totalStays         Int               @default(0)
+  totalNights        Int               @default(0)
+  totalSpend         Decimal           @default(0) @db.Decimal(12, 2)
+  lastStayDate       DateTime?
+  notes              String?
+  corporateAccountId String?
+  createdAt          DateTime          @default(now())
+  updatedAt          DateTime          @updatedAt
+
+  resort           Resort            @relation(fields: [resortId], references: [id], onDelete: Cascade)
+  corporateAccount CorporateAccount? @relation(fields: [corporateAccountId], references: [id])
+
+  preferences          GuestPreference[]
+  documents            GuestDocument[]
+  loyaltyTransactions  LoyaltyTransaction[]
+  loyaltyRedemptions   LoyaltyRedemption[]
+  reservations         Reservation[]
+  spaAppointments      SpaAppointment[]
+  spaVouchers          SpaVoucher[]
+  spaContraindications SpaContraindication[]
+  activityBookings     ActivityBooking[]
+  conciergeRequests    ConciergeRequest[]
+  diningPreferences    DiningPreference[]
+  communications       GuestCommunication[]
+  reviewRequests       ReviewRequest[]
+  messages             GuestMessage[]
+
+  @@index([resortId, email])
+  @@index([resortId, phone])
+  @@index([resortId, isVIP])
+}
+
+model GuestPreference {
+  id         String @id @default(cuid())
+  guestId    String
+  category   String
+  preference String
+  notes      String?
+
+  guest Guest @relation(fields: [guestId], references: [id], onDelete: Cascade)
+
+  @@index([guestId])
+}
+
+model GuestDocument {
+  id          String            @id @default(cuid())
+  guestId     String
+  type        GuestDocumentType
+  documentNo  String?
+  expiryDate  DateTime?
+  fileUrl     String
+  uploadedAt  DateTime          @default(now())
+
+  guest Guest @relation(fields: [guestId], references: [id], onDelete: Cascade)
+
+  @@index([guestId])
+}
+
+model CorporateAccount {
+  id                 String   @id @default(cuid())
+  resortId           String
+  companyName        String
+  contactName        String?
+  email              String?
+  phone              String?
+  address            String?
+  taxId              String?
+  negotiatedRate     Decimal? @db.Decimal(10, 2)
+  discountPercent    Decimal? @db.Decimal(5, 2)
+  creditLimit        Decimal  @default(0) @db.Decimal(12, 2)
+  outstandingBalance Decimal  @default(0) @db.Decimal(12, 2)
+  isActive           Boolean  @default(true)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  resort            Resort            @relation(fields: [resortId], references: [id], onDelete: Cascade)
+  guests            Guest[]
+  cityLedgerEntries CityLedgerEntry[]
+
+  @@index([resortId])
+}
+
+model LoyaltyTransaction {
+  id            String                 @id @default(cuid())
+  guestId       String
+  type          LoyaltyTransactionType
+  points        Int
+  referenceType String?
+  referenceId   String?
+  description   String?
+  expiresAt     DateTime?
+  createdAt     DateTime               @default(now())
+
+  guest Guest @relation(fields: [guestId], references: [id], onDelete: Cascade)
+
+  @@index([guestId])
+}
+
+// ─────────────────────────────────────────────────────────────
+// RESERVATIONS
+// ─────────────────────────────────────────────────────────────
+
+model Reservation {
+  id                   String            @id @default(cuid())
+  resortId             String
+  confirmationNo       String            @unique
+  guestId              String
+  groupReservationId   String?
+  cancellationPolicyId String?
+  source               BookingSource     @default(DIRECT_PHONE)
+  otaRefNo             String?
+  otaCommissionPercent Decimal?          @db.Decimal(5, 2)
+  status               ReservationStatus @default(CONFIRMED)
+  checkInDate          DateTime
+  checkOutDate         DateTime
+  nights               Int
+  adults               Int               @default(1)
+  children             Int               @default(0)
+  specialRequests      String?
+  arrivalTime          String?
+  departureTime        String?
+  travelPurpose        String?
+  depositAmount        Decimal           @default(0) @db.Decimal(12, 2)
+  depositPaid          Decimal           @default(0) @db.Decimal(12, 2)
+  totalAmount          Decimal           @default(0) @db.Decimal(12, 2)
+  cancelledAt          DateTime?
+  cancellationReason   String?
+  cancelledBy          String?
+  noShowAt             DateTime?
+  checkedInAt          DateTime?
+  checkedOutAt         DateTime?
+  internalNotes        String?
+  createdAt            DateTime          @default(now())
+  updatedAt            DateTime          @updatedAt
+
+  resort             Resort              @relation(fields: [resortId], references: [id], onDelete: Cascade)
+  guest              Guest               @relation(fields: [guestId], references: [id])
+  groupReservation   GroupReservation?   @relation(fields: [groupReservationId], references: [id])
+  cancellationPolicy CancellationPolicy? @relation(fields: [cancellationPolicyId], references: [id])
+
+  reservationRooms  ReservationRoom[]
+  folios            Folio[]
+  advanceDeposits   AdvanceDeposit[]
+  guestRequests     GuestRequest[]
+  wakeUpCalls       WakeUpCall[]
+  diningPreferences DiningPreference[]
+  spaAppointments   SpaAppointment[]
+  digitalCheckin    DigitalCheckin?
+  reviewRequest     ReviewRequest?
+  roomKeys          RoomKey[]
+  communications    GuestCommunication[]
+  messages          GuestMessage[]
+
+  @@index([resortId, status])
+  @@index([resortId, checkInDate, checkOutDate])
+  @@index([guestId])
+  @@index([confirmationNo])
+}
+
+model ReservationRoom {
+  id              String   @id @default(cuid())
+  reservationId   String
+  roomTypeId      String
+  roomId          String?
+  ratePlanId      String
+  checkInDate     DateTime
+  checkOutDate    DateTime
+  nights          Int
+  adults          Int      @default(1)
+  children        Int      @default(0)
+  ratePerNight    Decimal  @db.Decimal(10, 2)
+  totalRoomCharge Decimal  @db.Decimal(12, 2)
+  extraCharges    Decimal  @default(0) @db.Decimal(12, 2)
+  notes           String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  reservation Reservation @relation(fields: [reservationId], references: [id], onDelete: Cascade)
+  roomType    RoomType    @relation(fields: [roomTypeId], references: [id])
+  room        Room?       @relation(fields: [roomId], references: [id])
+  ratePlan    RatePlan    @relation(fields: [ratePlanId], references: [id])
+
+  @@index([reservationId])
+  @@index([roomId])
+  @@index([checkInDate, checkOutDate])
+}
+
+model GroupReservation {
+  id           String   @id @default(cuid())
+  resortId     String
+  groupName    String
+  contactName  String?
+  phone        String?
+  email        String?
+  totalRooms   Int
+  checkInDate  DateTime
+  checkOutDate DateTime
+  notes        String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  resort       Resort        @relation(fields: [resortId], references: [id], onDelete: Cascade)
+  reservations Reservation[]
+
+  @@index([resortId])
+}
+
+model Waitlist {
+  id           String   @id @default(cuid())
+  resortId     String
+  guestName    String
+  guestEmail   String?
+  guestPhone   String?
+  roomTypeId   String
+  checkInDate  DateTime
+  checkOutDate DateTime
+  adults       Int      @default(1)
+  children     Int      @default(0)
+  isNotified   Boolean  @default(false)
+  notifiedAt   DateTime?
+  isConverted  Boolean  @default(false)
+  createdAt    DateTime @default(now())
+
+  resort   Resort   @relation(fields: [resortId], references: [id], onDelete: Cascade)
+  roomType RoomType @relation(fields: [roomTypeId], references: [id])
+
+  @@index([resortId, roomTypeId, checkInDate])
+}
+
+model AdvanceDeposit {
+  id             String        @id @default(cuid())
+  reservationId  String
+  amount         Decimal       @db.Decimal(12, 2)
+  method         PaymentMethod
+  transactionRef String?
+  paidAt         DateTime      @default(now())
+  appliedAt      DateTime?
+  isApplied      Boolean       @default(false)
+  notes          String?
+
+  reservation Reservation @relation(fields: [reservationId], references: [id], onDelete: Cascade)
+
+  @@index([reservationId])
+}
+
+model GuestRequest {
+  id            String   @id @default(cuid())
+  reservationId String
+  category      String
+  description   String
+  isResolved    Boolean  @default(false)
+  resolvedAt    DateTime?
+  resolvedBy    String?
+  createdAt     DateTime @default(now())
+
+  reservation Reservation @relation(fields: [reservationId], references: [id], onDelete: Cascade)
+
+  @@index([reservationId])
+}
+
+// ─────────────────────────────────────────────────────────────
+// FOLIO & BILLING
+// ─────────────────────────────────────────────────────────────
+
+model Folio {
+  id            String      @id @default(cuid())
+  resortId      String
+  reservationId String
+  type          FolioType   @default(PRIMARY)
+  status        FolioStatus @default(OPEN)
+  label         String?
+  openedAt      DateTime    @default(now())
+  closedAt      DateTime?
+  totalCharges  Decimal     @default(0) @db.Decimal(12, 2)
+  totalPayments Decimal     @default(0) @db.Decimal(12, 2)
+  balance       Decimal     @default(0) @db.Decimal(12, 2)
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  resort      Resort      @relation(fields: [resortId], references: [id], onDelete: Cascade)
+  reservation Reservation @relation(fields: [reservationId], references: [id], onDelete: Cascade)
+
+  items       FolioItem[]
+  payments    Payment[]
+  creditMemos CreditMemo[]
+  invoices    Invoice[]
+
+  @@index([reservationId])
+  @@index([resortId, status])
+}
+
+model FolioItem {
+  id                 String        @id @default(cuid())
+  folioId            String
+  type               FolioItemType
+  description        String
+  referenceType      String?
+  referenceId        String?
+  qty                Decimal       @default(1) @db.Decimal(8, 2)
+  unitPrice          Decimal       @db.Decimal(10, 2)
+  discount           Decimal       @default(0) @db.Decimal(10, 2)
+  subtotal           Decimal       @db.Decimal(12, 2)
+  taxBreakdown       Json?
+  taxAmount          Decimal       @default(0) @db.Decimal(10, 2)
+  total              Decimal       @db.Decimal(12, 2)
+  isVoided           Boolean       @default(false)
+  voidedAt           DateTime?
+  voidedBy           String?
+  voidReason         String?
+  isNightAuditPosted Boolean       @default(false)
+  nightAuditDate     DateTime?
+  postedAt           DateTime      @default(now())
+  postedBy           String?
+  notes              String?
+
+  folio Folio @relation(fields: [folioId], references: [id], onDelete: Cascade)
+
+  @@index([folioId])
+  @@index([nightAuditDate])
+  @@index([type])
+}
+
+model Payment {
+  id                   String        @id @default(cuid())
+  folioId              String
+  resortId             String
+  method               PaymentMethod
+  amount               Decimal       @db.Decimal(12, 2)
+  currency             String        @default("INR")
+  exchangeRate         Decimal       @default(1) @db.Decimal(10, 6)
+  amountInBaseCurrency Decimal       @db.Decimal(12, 2)
+  transactionRef       String?
+  stripePaymentId      String?
+  cardLast4            String?
+  isVoided             Boolean       @default(false)
+  voidedAt             DateTime?
+  voidedBy             String?
+  voidReason           String?
+  paidAt               DateTime      @default(now())
+  collectedById        String?
+  notes                String?
+
+  folio       Folio        @relation(fields: [folioId], references: [id], onDelete: Cascade)
+  collectedBy Staff?       @relation("PaymentCollectedBy", fields: [collectedById], references: [id])
+
+  @@index([folioId])
+  @@index([resortId, paidAt])
+}
+
+model CreditMemo {
+  id         String   @id @default(cuid())
+  folioId    String
+  amount     Decimal  @db.Decimal(12, 2)
+  reason     String
+  approvedBy String?
+  appliedAt  DateTime @default(now())
+  notes      String?
+
+  folio Folio @relation(fields: [folioId], references: [id], onDelete: Cascade)
+
+  @@index([folioId])
+}
+
+model CityLedgerEntry {
+  id                 String   @id @default(cuid())
+  corporateAccountId String
+  resortId           String
+  reservationId      String?
+  invoiceId          String?
+  amount             Decimal  @db.Decimal(12, 2)
+  dueDate            DateTime?
+  paidAt             DateTime?
+  isPaid             Boolean  @default(false)
+  notes              String?
+  createdAt          DateTime @default(now())
+
+  corporateAccount CorporateAccount @relation(fields: [corporateAccountId], references: [id])
+  invoice          Invoice?         @relation(fields: [invoiceId], references: [id])
+
+  @@index([corporateAccountId])
+  @@index([isPaid])
+}
+
+model TaxRule {
+  id           String   @id @default(cuid())
+  resortId     String
+  name         String
+  type         String
+  rate         Decimal  @db.Decimal(6, 4)
+  applicableTo String[]
+  isActive     Boolean  @default(true)
+  priority     Int      @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  resort Resort @relation(fields: [resortId], references: [id], onDelete: Cascade)
+
+  @@index([resortId, isActive])
+}
+
+model Invoice {
+  id            String   @id @default(cuid())
+  resortId      String
+  folioId       String
+  invoiceNo     String   @unique
+  guestName     String
+  guestAddress  String?
+  guestGST      String?
+  subtotal      Decimal  @db.Decimal(12, 2)
+  taxAmount     Decimal  @db.Decimal(12, 2)
+  total         Decimal  @db.Decimal(12, 2)
+  pdfUrl        String?
+  generatedAt   DateTime @default(now())
+  generatedBy   String?
+
+  resort Resort @relation(fields: [resortId], references: [id], onDelete: Cascade)
+  folio  Folio  @relation(fields: [folioId], references: [id])
+
+  cityLedgerEntries CityLedgerEntry[]
+
+  @@index([resortId])
+  @@index([folioId])
+}
+
+// ─────────────────────────────────────────────────────────────
+// FRONT DESK OPERATIONS
+// ─────────────────────────────────────────────────────────────
+
+model WakeUpCall {
+  id            String   @id @default(cuid())
+  resortId      String
+  reservationId String
+  roomNumber    String
+  scheduledAt   DateTime
+  isCompleted   Boolean  @default(false)
+  completedAt   DateTime?
+  notes         String?
+  createdAt     DateTime @default(now())
+
+  resort      Resort      @relation(fields: [resortId], references: [id], onDelete: Cascade)
+  reservation Reservation @relation(fields: [reservationId], references: [id])
+
+  @@index([resortId, scheduledAt])
+}
+
+model SafeDeposit {
+  id          String   @id @default(cuid())
+  resortId    String
+  roomId      String
+  boxNumber   String
+  guestName   String
+  issuedAt    DateTime @default(now())
+  returnedAt  DateTime?
+  isReturned  Boolean  @default(false)
+  notes       String?
+
+  resort Resort @relation(fields: [resortId], references: [id], onDelete: Cascade)
+  room   Room   @relation(fields: [roomId], references: [id])
+
+  @@index([resortId, isReturned])
+}
+
+model LostAndFound {
+  id            String   @id @default(cuid())
+  resortId      String
+  itemName      String
+  description   String?
+  foundLocation String?
+  foundBy       String?
+  foundAt       DateTime
+  imageUrls     String[]
+  guestName     String?
+  isClaimed     Boolean  @default(false)
+  claimedAt     DateTime?
+  claimedBy     String?
+  claimNotes    String?
+  disposedAt    DateTime?
+  createdAt     DateTime @default(now())
+
+  resort Resort @relation(fields: [resortId], references: [id], onDelete: Cascade)
+
+  @@index([resortId, isClaimed])
+}
+
+model ShiftHandover {
+  id             String   @id @default(cuid())
+  resortId       String
+  staffId        String
+  shift          String
+  date           DateTime
+  cashFloat      Decimal  @db.Decimal(10, 2)
+  notes          String?
+  pendingItems   Json?
+  acknowledgedBy String?
+  acknowledgedAt DateTime?
+  createdAt      DateTime @default(now())
+
+  resort Resort @relation(fields: [resortId], references: [id], onDelete: Cascade)
+  staff  Staff  @relation(fields: [staffId], references: [id])
+
+  @@index([resortId, date])
+}
+
+model ConciergeRequest {
+  id           String   @id @default(cuid())
+  resortId     String
+  guestId      String?
+  roomNumber   String?
+  category     String
+  description  String
+  scheduledAt  DateTime?
+  status       String   @default("PENDING")
+  handledBy    String?
+  completedAt  DateTime?
+  notes        String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  resort Resort @relation(fields: [resortId], references: [id], onDelete: Cascade)
+  guest  Guest? @relation(fields: [guestId], references: [id])
+
+  @@index([resortId, status])
+}
+
+// ─────────────────────────────────────────────────────────────
+// HOUSEKEEPING
+// ─────────────────────────────────────────────────────────────
+
+model HousekeepingTask {
+  id              String               @id @default(cuid())
+  resortId        String
+  roomId          String
+  type            HousekeepingTaskType
+  status          HousekeepingStatus   @default(PENDING)
+  priority        String               @default("NORMAL")
+  scheduledDate   DateTime
+  assignedToId    String?
+  inspectedById   String?
+  startedAt       DateTime?
+  completedAt     DateTime?
+  inspectedAt     DateTime?
+  rejectedAt      DateTime?
+  rejectionReason String?
+  notes           String?
+  photoUrls       String[]
+  checklistItems  Json?
+  createdAt       DateTime             @default(now())
+  updatedAt       DateTime             @updatedAt
+
+  resort      Resort @relation(fields: [resortId], references: [id], onDelete: Cascade)
+  room        Room   @relation(fields: [roomId], references: [id])
+  assignedTo  Staff? @relation("HKAssignedTo", fields: [assignedToId], references: [id])
+  inspectedBy Staff? @relation("HKInspectedBy", fields: [inspectedById], references: [id])
+
+  @@index([resortId, scheduledDate])
+  @@index([roomId, scheduledDate])
+  @@index([assignedToId, status])
+}
+
+model LinenRecord {
+  id         String   @id @default(cuid())
+  roomId     String
+  type       String
+  quantity   Int
+  issuedAt   DateTime @default(now())
+  returnedAt DateTime?
+  isReturned Boolean  @default(false)
+  notes      String?
+
+  room Room @relation(fields: [roomId], references: [id])
+
+  @@index([roomId])
+}
+
+model MinibarRecord {
+  id        String   @id @default(cuid())
+  roomId    String
+  date      DateTime
+  items     Json
+  checkedBy String?
+  checkedAt DateTime?
+  posted    Boolean  @default(false)
+
+  room Room @relation(fields: [roomId], references: [id])
+
+  @@unique([roomId, date])
+  @@index([roomId])
+}
+
+model LaundryRecord {
+  id                  String    @id @default(cuid())
+  resortId            String
+  roomId              String?
+  guestName           String?
+  guestRoomNumber     String?
+  items               Json      // [{name, qty, unitPrice}]
+  status              String    @default("COLLECTED")
+  specialInstructions String?
+  totalAmount         Decimal?  @db.Decimal(10, 2)
+  chargedToFolio      Boolean   @default(false)
+  collectedAt         DateTime  @default(now())
+  readyAt             DateTime?
+  deliveredAt         DateTime?
+  collectedById       String?
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+
+  resort Resort @relation(fields: [resortId], references: [id], onDelete: Cascade)
+  room   Room?  @relation(fields: [roomId], references: [id])
+
+  @@index([resortId, status])
+  @@index([resortId, collectedAt])
+}
+
+model EcoStat {
+  id           String   @id @default(cuid())
+  resortId     String
+  roomId       String
+  date         DateTime
+  towelReused  Boolean  @default(false)
+  linenReused  Boolean  @default(false)
+  amenitiesUsed Int     @default(0)
+  amenitiesLeft Int     @default(0)
+  waterSavedL  Int      @default(0)
+  notes        String?
+  recordedById String?
+  createdAt    DateTime @default(now())
+
+  resort Resort @relation(fields: [resortId], references: [id], onDelete: Cascade)
+  room   Room   @relation(fields: [roomId], references: [id])
+
+  @@unique([roomId, date])
+  @@index([resortId, date])
+}
+
+// ─────────────────────────────────────────────────────────────
+// FOOD & BEVERAGE
+// ─────────────────────────────────────────────────────────────
+
+model Outlet {
+  id          String     @id @default(cuid())
+  resortId    String
+  name        String
+  slug        String
+  type        OutletType
+  description String?
+  isActive    Boolean    @default(true)
+  openTime    String?
+  closeTime   String?
+  capacity    Int?
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  resort       Resort        @relation(fields: [resortId], references: [id], onDelete: Cascade)
+  tables       TableLayout[]
+  menuSections MenuSection[]
+  orders       FBOrder[]
+  combos       FBCombo[]
+
+  @@unique([resortId, slug])
+  @@index([resortId, isActive])
+}
+
+model TableLayout {
+  id       String  @id @default(cuid())
+  outletId String
+  tableNo  String
+  capacity Int
+  shape    String  @default("ROUND")
+  posX     Int     @default(0)
+  posY     Int     @default(0)
+  isActive Boolean @default(true)
+  status   String  @default("AVAILABLE")
+
+  outlet Outlet    @relation(fields: [outletId], references: [id], onDelete: Cascade)
+  orders FBOrder[]
+
+  @@unique([outletId, tableNo])
+  @@index([outletId])
+}
+
+model MenuSection {
+  id          String   @id @default(cuid())
+  outletId    String
+  name        String
+  description String?
+  sortOrder   Int      @default(0)
+  isActive    Boolean  @default(true)
+
+  outlet    Outlet     @relation(fields: [outletId], references: [id], onDelete: Cascade)
+  menuItems MenuItem[]
+
+  @@index([outletId])
+}
+
+model MenuItem {
+  id            String     @id @default(cuid())
+  menuSectionId String
+  name          String
+  description   String?
+  price         Decimal    @db.Decimal(10, 2)
+  imageUrl      String?
+  isAvailable   Boolean    @default(true)
+  isVegetarian  Boolean    @default(false)
+  isVegan       Boolean    @default(false)
+  isGlutenFree  Boolean    @default(false)
+  kdsStation    KDSStation @default(HOT_KITCHEN)
+  preparationMin Int       @default(15)
+  sortOrder     Int        @default(0)
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+
+  menuSection MenuSection       @relation(fields: [menuSectionId], references: [id], onDelete: Cascade)
+  modifiers   MenuItemModifier[]
+  recipe      MenuItemRecipe[]
+  orderItems  FBOrderItem[]
+  comboItems  FBComboItem[]
+
+  @@index([menuSectionId, isAvailable])
+}
+
+model MenuItemModifier {
+  id          String  @id @default(cuid())
+  menuItemId  String
+  name        String
+  options     Json
+  isRequired  Boolean @default(false)
+  multiSelect Boolean @default(false)
+
+  menuItem MenuItem @relation(fields: [menuItemId], references: [id], onDelete: Cascade)
+}
+
+model MenuItemRecipe {
+  id              String  @id @default(cuid())
+  menuItemId      String
+  inventoryItemId String
+  quantity        Decimal @db.Decimal(10, 4)
+  unit            String
+
+  menuItem      MenuItem      @relation(fields: [menuItemId], references: [id], onDelete: Cascade)
+  inventoryItem InventoryItem @relation(fields: [inventoryItemId], references: [id])
+
+  @@unique([menuItemId, inventoryItemId])
+}
+
+model FBOrder {
+  id              String      @id @default(cuid())
+  outletId        String
+  tableId         String?
+  roomNumber      String?
+  guestId         String?
+  guestName       String?
+  status          OrderStatus @default(NEW)
+  covers          Int         @default(1)
+  subtotal        Decimal     @db.Decimal(12, 2)
+  taxAmount       Decimal     @default(0) @db.Decimal(10, 2)
+  discountAmount  Decimal     @default(0) @db.Decimal(10, 2)
+  total           Decimal     @db.Decimal(12, 2)
+  isChargedToRoom Boolean     @default(false)
+  folioId         String?
+  splitParentId   String?
+  splitIndex      Int?
+  billRef         String?
+  paidAt          DateTime?
+  paymentMethod   String?
+  notes           String?
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+
+  outlet      Outlet       @relation(fields: [outletId], references: [id])
+  table       TableLayout? @relation(fields: [tableId], references: [id])
+  orderItems  FBOrderItem[]
+  kdsUpdates  FBOrderKDSUpdate[]
+  splitParent FBOrder?     @relation("OrderSplits", fields: [splitParentId], references: [id])
+  splitChildren FBOrder[]  @relation("OrderSplits")
+
+  @@index([outletId, status])
+  @@index([outletId, createdAt])
+  @@index([splitParentId])
+}
+
+model FBOrderItem {
+  id         String      @id @default(cuid())
+  orderId    String
+  menuItemId String
+  name       String
+  qty        Int
+  price      Decimal     @db.Decimal(10, 2)
+  modifiers  Json?
+  kdsStation KDSStation
+  kdsStatus  OrderStatus @default(NEW)
+  kdsReadyAt DateTime?
+  notes      String?
+
+  order    FBOrder  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  menuItem MenuItem @relation(fields: [menuItemId], references: [id])
+
+  @@index([orderId])
+}
+
+model FBOrderKDSUpdate {
+  id         String      @id @default(cuid())
+  orderId    String
+  itemId     String?
+  station    KDSStation
+  fromStatus OrderStatus
+  toStatus   OrderStatus
+  updatedBy  String?
+  updatedAt  DateTime    @default(now())
+
+  order FBOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([orderId])
+}
+
+model DiningPreference {
+  id            String   @id @default(cuid())
+  resortId      String
+  guestId       String?
+  reservationId String?
+  dietaryNeeds  String[]
+  allergies     String[]
+  tablePreference String?
+  seatingPreference String?
+  occasions     String[]
+  notes         String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  resort      Resort       @relation(fields: [resortId], references: [id], onDelete: Cascade)
+  guest       Guest?       @relation(fields: [guestId], references: [id])
+  reservation Reservation? @relation(fields: [reservationId], references: [id])
+
+  @@index([resortId, guestId])
+  @@index([reservationId])
+}
+
+model FBCombo {
+  id          String   @id @default(cuid())
+  outletId    String
+  name        String
+  description String?
+  price       Decimal  @db.Decimal(10, 2)
+  imageUrl    String?
+  isAvailable Boolean  @default(true)
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  outlet Outlet        @relation(fields: [outletId], references: [id], onDelete: Cascade)
+  items  FBComboItem[]
+
+  @@index([outletId, isAvailable])
+}
+
+model FBComboItem {
+  id         String  @id @default(cuid())
+  comboId    String
+  menuItemId String
+  qty        Int     @default(1)
+
+  combo    FBCombo  @relation(fields: [comboId], references: [id], onDelete: Cascade)
+  menuItem MenuItem @relation(fields: [menuItemId], references: [id])
+
+  @@unique([comboId, menuItemId])
+}
+
+// ─────────────────────────────────────────────────────────────
+// INVENTORY & STORE
+// ─────────────────────────────────────────────────────────────
+
+model InventoryCategory {
+  id       String @id @default(cuid())
+  resortId String
+  name     String
+  parentId String?
+
+  resort   Resort              @relation(fields: [resortId], references: [id], onDelete: Cascade)
+  parent   InventoryCategory?  @relation("CatHierarchy", fields: [parentId], references: [id])
+  children InventoryCategory[] @relation("CatHierarchy")
+  items    InventoryItem[]
+
+  @@unique([resortId, name])
+}
+
+model InventoryItem {
+  id            String   @id @default(cuid())
+  resortId      String
+  categoryId    String?
+  supplierId    String?
+  name          String
+  description   String?
+  sku           String?
+  unit          String
+  currentStock  Decimal  @default(0) @db.Decimal(12, 4)
+  reorderLevel  Decimal  @default(0) @db.Decimal(12, 4)
+  maxStockLevel Decimal? @db.Decimal(12, 4)
+  isMinibarItem Boolean  @default(false)
+  minibarPrice  Decimal? @db.Decimal(10, 2)
+  isActive      Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  resort        Resort             @relation(fields: [resortId], references: [id], onDelete: Cascade)
+  category      InventoryCategory? @relation(fields: [categoryId], references: [id])
+  supplier      Supplier?          @relation(fields: [supplierId], references: [id])
+  batches       InventoryBatch[]
+  poItems       PurchaseOrderItem[]
+  adjustments   StockAdjustment[]
+  transferItems DepartmentTransferItem[]
+  recipes       MenuItemRecipe[]
+
+  @@unique([resortId, sku])
+  @@index([resortId, categoryId])
+  @@index([resortId, isMinibarItem])
+}
+
+model InventoryBatch {
+  id           String   @id @default(cuid())
+  itemId       String
+  qty          Decimal  @db.Decimal(12, 4)
+  remainingQty Decimal  @db.Decimal(12, 4)
+  costPerUnit  Decimal  @db.Decimal(10, 4)
+  receivedDate DateTime
+  expiryDate   DateTime?
+  grnId        String?
+  notes        String?
+
+  item InventoryItem     @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  grn  GoodsReceiptNote? @relation(fields: [grnId], references: [id])
+
+  @@index([itemId])
+  @@index([expiryDate])
+}
+
+model Supplier {
+  id           String   @id @default(cuid())
+  resortId     String
+  name         String
+  contactName  String?
+  email        String?
+  phone        String?
+  address      String?
+  taxId        String?
+  paymentTerms String?
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  resort         Resort          @relation(fields: [resortId], references: [id], onDelete: Cascade)
+  items          InventoryItem[]
+  purchaseOrders PurchaseOrder[]
+
+  @@index([resortId])
+}
+
+model PurchaseOrder {
+  id           String              @id @default(cuid())
+  resortId     String
+  supplierId   String
+  poNumber     String              @unique
+  status       PurchaseOrderStatus @default(DRAFT)
+  orderDate    DateTime?
+  expectedDate DateTime?
+  notes        String?
+  subtotal     Decimal             @db.Decimal(12, 2)
+  taxAmount    Decimal             @default(0) @db.Decimal(10, 2)
+  total        Decimal             @db.Decimal(12, 2)
+  approvedBy   String?
+  approvedAt   DateTime?
+  createdAt    DateTime            @default(now())
+  updatedAt    DateTime            @updatedAt
+
+  resort   Resort              @relation(fields: [resortId], references: [id], onDelete: Cascade)
+  supplier Supplier            @relation(fields: [supplierId], references: [id])
+  items    PurchaseOrderItem[]
+  grns     GoodsReceiptNote[]
+
+  @@index([resortId, status])
+}
+
+model PurchaseOrderItem {
+  id              String  @id @default(cuid())
+  purchaseOrderId String
+  inventoryItemId String
+  qty             Decimal @db.Decimal(12, 4)
+  receivedQty     Decimal @default(0) @db.Decimal(12, 4)
+  unitCost        Decimal @db.Decimal(10, 4)
+  total           Decimal @db.Decimal(12, 2)
+
+  purchaseOrder PurchaseOrder @relation(fields: [purchaseOrderId], references: [id], onDelete: Cascade)
+  inventoryItem InventoryItem @relation(fields: [inventoryItemId], references: [id])
+
+  @@index([purchaseOrderId])
+}
+
+model GoodsReceiptNote {
+  id              String   @id @default(cuid())
+  purchaseOrderId String
+  grnNumber       String   @unique
+  receivedAt      DateTime @default(now())
+  receivedBy      String?
+  notes           String?
+
+  purchaseOrder PurchaseOrder    @relation(fields: [purchaseOrderId], references: [id])
+  batches       InventoryBatch[]
+
+  @@index([purchaseOrderId])
+}
+
+model StockAdjustment {
+  id              String                @id @default(cuid())
+  inventoryItemId String
+  quantity        Decimal               @db.Decimal(12, 4)
+  reason          StockAdjustmentReason
+  adjustedBy      String?
+  notes           String?
+  adjustedAt      DateTime              @default(now())
+
+  inventoryItem InventoryItem @relation(fields: [inventoryItemId], references: [id])
+
+  @@index([inventoryItemId])
+}
+
+model DepartmentTransfer {
+  id            String   @id @default(cuid())
+  fromDeptName  String
+  toDeptName    String
+  transferredBy String?
+  approvedBy    String?
+  notes         String?
+  transferredAt DateTime @default(now())
+
+  items DepartmentTransferItem[]
+}
+
+model DepartmentTransferItem {
+  id                   String  @id @default(cuid())
+  departmentTransferId String
+  inventoryItemId      String
+  quantity             Decimal @db.Decimal(12, 4)
+  unitCost             Decimal @db.Decimal(10, 4)
+
+  departmentTransfer DepartmentTransfer @relation(fields: [departmentTransferId], references: [id], onDelete: Cascade)
+  inventoryItem      InventoryItem      @relation(fields: [inventoryItemId], references: [id])
+}
+
+// ─────────────────────────────────────────────────────────────
+// MAINTENANCE & ENGINEERING
+// ─────────────────────────────────────────────────────────────
+
+model WorkOrder {
+  id            String            @id @default(cuid())
+  resortId      String
+  roomId        String?
+  assetId       String?
+  title         String
+  description   String
+  priority      WorkOrderPriority @default(NORMAL)
+  status        WorkOrderStatus   @default(REPORTED)
+  category      String
+  reportedById  String?
+  assignedToId  String?
+  vendorId      String?
+  startedAt     DateTime?
+  completedAt   DateTime?
+  estimatedCost Decimal?          @db.Decimal(10, 2)
+  actualCost    Decimal?          @db.Decimal(10, 2)
+  parts         Json?
+  imageUrls     String[]
+  notes         String?
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
+
+  resort     Resort  @relation(fields: [resortId], references: [id], onDelete: Cascade)
+  room       Room?   @relation(fields: [roomId], references: [id])
+  asset      Asset?  @relation(fields: [assetId], references: [id])
+  reportedBy Staff?  @relation("WOReportedBy", fields: [reportedById], references: [id])
+  assignedTo Staff?  @relation("WOAssignedTo", fields: [assignedToId], references: [id])
+  vendor     Vendor? @relation(fields: [vendorId], references: [id])
+
+  @@index([resortId, status])
+  @@index([resortId, priority])
+  @@index([roomId])
+}
+
+model Asset {
+  id              String   @id @default(cuid())
+  resortId        String
+  name            String
+  category        String
+  model           String?
+  serialNo        String?
+  location        String?
+  purchaseDate    DateTime?
+  purchaseCost    Decimal? @db.Decimal(12, 2)
+  warrantyExpiry  DateTime?
+  lastServiceDate DateTime?
+  nextServiceDate DateTime?
+  isActive        Boolean  @default(true)
+  imageUrls       String[]
+  notes           String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  resort          Resort                         @relation(fields: [resortId], references: [id], onDelete: Cascade)
+  maintenanceLogs AssetMaintenanceLog[]
+  workOrders      WorkOrder[]
+  pmSchedules     PreventiveMaintenanceSchedule[]
+
+  @@index([resortId, category])
+}
+
+model AssetMaintenanceLog {
+  id          String   @id @default(cuid())
+  assetId     String
+  description String
+  performedBy String?
+  cost        Decimal? @db.Decimal(10, 2)
+  performedAt DateTime
+  nextDue     DateTime?
+  notes       String?
+  createdAt   DateTime @default(now())
+
+  asset Asset @relation(fields: [assetId], references: [id], onDelete: Cascade)
+
+  @@index([assetId])
+}
+
+model PreventiveMaintenanceSchedule {
+  id              String   @id @default(cuid())
+  resortId        String
+  assetId         String
+  name            String
+  frequencyDays   Int
+  lastPerformedAt DateTime?
+  nextDueAt       DateTime?
+  isActive        Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  resort Resort @relation(fields: [resortId], references: [id], onDelete: Cascade)
+  asset  Asset  @relation(fields: [assetId], references: [id], onDelete: Cascade)
+
+  @@index([resortId, nextDueAt])
+}
+
+model Vendor {
+  id          String   @id @default(cuid())
+  resortId    String
+  name        String
+  specialty   String?
+  contactName String?
+  phone       String?
+  email       String?
+  address     String?
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+
+  resort     Resort      @relation(fields: [resortId], references: [id], onDelete: Cascade)
+  workOrders WorkOrder[]
+
+  @@index([resortId])
+}
+
+// ─────────────────────────────────────────────────────────────
+// SPA, GYM & RECREATION
+// ─────────────────────────────────────────────────────────────
+
+model SpaService {
+  id           String   @id @default(cuid())
+  resortId     String
+  name         String
+  description  String?
+  category     String
+  durationMin  Int
+  price        Decimal  @db.Decimal(10, 2)
+  imageUrl     String?
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  resort       Resort           @relation(fields: [resortId], references: [id], onDelete: Cascade)
+  appointments SpaAppointment[]
+  packageItems SpaPackageItem[]
+  vouchers     SpaVoucher[]
+
+  @@index([resortId, isActive])
+}
+
+model SpaCabin {
+  id       String  @id @default(cuid())
+  resortId String
+  name     String
+  capacity Int     @default(1)
+  isActive Boolean @default(true)
+
+  resort       Resort           @relation(fields: [resortId], references: [id], onDelete: Cascade)
+  appointments SpaAppointment[]
+}
+
+model Therapist {
+  id            String   @id @default(cuid())
+  staffId       String   @unique
+  specialties   String[]
+  isAvailable   Boolean  @default(true)
+  bio           String?
+  rating        Decimal? @db.Decimal(3, 1)
+
+  staff        Staff            @relation(fields: [staffId], references: [id], onDelete: Cascade)
+  appointments SpaAppointment[]
+  blocks       TherapistBlock[]
+}
+
+model SpaAppointment {
+  id              String            @id @default(cuid())
+  resortId        String
+  reservationId   String?
+  guestId         String?
+  guestName       String
+  guestPhone      String?
+  serviceId       String
+  therapistId     String?
+  cabinId         String?
+  voucherId       String?
+  startTime       DateTime
+  endTime         DateTime
+  status          AppointmentStatus @default(SCHEDULED)
+  chargeToFolio   Boolean           @default(false)
+  folioId         String?
+  amount          Decimal           @db.Decimal(10, 2)
+  preArrivalSent  Boolean           @default(false)
+  notes           String?
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+
+  resort      Resort       @relation(fields: [resortId], references: [id], onDelete: Cascade)
+  reservation Reservation? @relation(fields: [reservationId], references: [id])
+  guest       Guest?       @relation(fields: [guestId], references: [id])
+  service     SpaService   @relation(fields: [serviceId], references: [id])
+  therapist   Therapist?   @relation(fields: [therapistId], references: [id])
+  cabin       SpaCabin?    @relation(fields: [cabinId], references: [id])
+  voucher     SpaVoucher?  @relation(fields: [voucherId], references: [id])
+
+  @@index([resortId, startTime])
+  @@index([therapistId, startTime])
+  @@index([reservationId])
+}
+
+model TherapistBlock {
+  id          String   @id @default(cuid())
+  therapistId String
+  startTime   DateTime
+  endTime     DateTime
+  reason      String?
+
+  therapist Therapist @relation(fields: [therapistId], references: [id], onDelete: Cascade)
+
+  @@index([therapistId, startTime])
+}
+
+model Activity {
+  id          String   @id @default(cuid())
+  resortId    String
+  name        String
+  description String?
+  category    String
+  location    String?
+  durationMin Int
+  capacity    Int
+  price       Decimal  @db.Decimal(10, 2)
+  imageUrl    String?
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  resort Resort         @relation(fields: [resortId], references: [id], onDelete: Cascade)
+  slots  ActivitySlot[]
+  guides ActivityGuide[]
+
+  @@index([resortId, isActive])
+}
+
+model ActivityGuide {
+  id         String @id @default(cuid())
+  staffId    String
+  activityId String
+  resortId   String
+
+  staff    Staff    @relation(fields: [staffId], references: [id], onDelete: Cascade)
+  activity Activity @relation(fields: [activityId], references: [id], onDelete: Cascade)
+  resort   Resort   @relation(fields: [resortId], references: [id], onDelete: Cascade)
+  slots    ActivitySlot[]
+
+  @@unique([staffId, activityId])
+  @@index([resortId])
+}
+
+model ActivitySlot {
+  id          String   @id @default(cuid())
+  resortId    String
+  activityId  String
+  guideId     String?
+  startTime   DateTime
+  endTime     DateTime
+  maxCapacity Int
+  booked      Int      @default(0)
+  status      String   @default("OPEN")
+  notes       String?
+  createdAt   DateTime @default(now())
+
+  resort   Resort         @relation(fields: [resortId], references: [id], onDelete: Cascade)
+  activity Activity       @relation(fields: [activityId], references: [id], onDelete: Cascade)
+  guide    ActivityGuide? @relation(fields: [guideId], references: [id])
+  bookings ActivityBooking[]
+
+  @@index([resortId, startTime])
+  @@index([activityId, startTime])
+}
+
+model ActivityBooking {
+  id            String   @id @default(cuid())
+  resortId      String
+  slotId        String
+  guestId       String?
+  guestName     String
+  guestPhone    String?
+  pax           Int      @default(1)
+  status        String   @default("CONFIRMED")
+  amount        Decimal  @db.Decimal(10, 2)
+  chargeToFolio Boolean  @default(false)
+  folioId       String?
+  notes         String?
+  createdAt     DateTime @default(now())
+
+  resort Resort       @relation(fields: [resortId], references: [id], onDelete: Cascade)
+  slot   ActivitySlot @relation(fields: [slotId], references: [id], onDelete: Cascade)
+  guest  Guest?       @relation(fields: [guestId], references: [id])
+
+  @@index([resortId, createdAt])
+  @@index([slotId])
+}
+
+model SpaPackage {
+  id           String   @id @default(cuid())
+  resortId     String
+  name         String
+  description  String?
+  price        Decimal  @db.Decimal(10, 2)
+  validityDays Int      @default(365)
+  imageUrl     String?
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  resort   Resort           @relation(fields: [resortId], references: [id], onDelete: Cascade)
+  items    SpaPackageItem[]
+  vouchers SpaVoucher[]
+
+  @@index([resortId])
+}
+
+model SpaPackageItem {
+  id        String @id @default(cuid())
+  packageId String
+  serviceId String
+  qty       Int    @default(1)
+
+  package SpaPackage @relation(fields: [packageId], references: [id], onDelete: Cascade)
+  service SpaService @relation(fields: [serviceId], references: [id])
+
+  @@unique([packageId, serviceId])
+}
+
+model SpaVoucher {
+  id         String    @id @default(cuid())
+  resortId   String
+  code       String    @unique
+  packageId  String?
+  serviceId  String?
+  guestId    String?
+  guestName  String
+  amount     Decimal   @db.Decimal(10, 2)
+  usedAmount Decimal   @default(0) @db.Decimal(10, 2)
+  isRedeemed Boolean   @default(false)
+  expiresAt  DateTime?
+  issuedAt   DateTime  @default(now())
+  redeemedAt DateTime?
+  notes      String?
+
+  resort  Resort      @relation(fields: [resortId], references: [id], onDelete: Cascade)
+  package SpaPackage? @relation(fields: [packageId], references: [id])
+  service SpaService? @relation(fields: [serviceId], references: [id])
+  guest   Guest?      @relation(fields: [guestId], references: [id])
+  appointments SpaAppointment[]
+
+  @@index([resortId, isRedeemed])
+  @@index([code])
+}
+
+model SpaContraindication {
+  id         String   @id @default(cuid())
+  resortId   String
+  guestId    String
+  condition  String
+  severity   String   @default("MILD")
+  notes      String?
+  recordedAt DateTime @default(now())
+  recordedBy String?
+  updatedAt  DateTime @updatedAt
+
+  resort Resort @relation(fields: [resortId], references: [id], onDelete: Cascade)
+  guest  Guest  @relation(fields: [guestId], references: [id], onDelete: Cascade)
+
+  @@index([resortId, guestId])
+}
+
+// ─────────────────────────────────────────────────────────────
+// EVENTS & BANQUET
+// ─────────────────────────────────────────────────────────────
+
+model EventVenue {
+  id           String   @id @default(cuid())
+  resortId     String
+  name         String
+  description  String?
+  capacity     Int
+  dailyRate    Decimal  @db.Decimal(10, 2)
+  setupOptions String[]
+  amenities    String[]
+  imageUrls    String[]
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+
+  resort   Resort         @relation(fields: [resortId], references: [id], onDelete: Cascade)
+  bookings EventBooking[]
+
+  @@index([resortId])
+}
+
+model EventBooking {
+  id             String      @id @default(cuid())
+  resortId       String
+  venueId        String
+  title          String
+  clientName     String
+  clientEmail    String?
+  clientPhone    String?
+  guestId        String?
+  status         EventStatus @default(INQUIRY)
+  startDate      DateTime
+  endDate        DateTime
+  guestCount     Int
+  setupType      String?
+  fbPackage      String?
+  avRequirements String?
+  specialReqs    String?
+  quotedAmount   Decimal     @default(0) @db.Decimal(12, 2)
+  totalAmount    Decimal     @default(0) @db.Decimal(12, 2)
+  depositPaid    Decimal     @default(0) @db.Decimal(12, 2)
+  notes          String?
+  contractUrl    String?
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+
+  resort  Resort             @relation(fields: [resortId], references: [id], onDelete: Cascade)
+  venue   EventVenue         @relation(fields: [venueId], references: [id])
+  billing EventBillingItem[]
+
+  @@index([resortId, status])
+  @@index([resortId, startDate])
+}
+
+model EventBillingItem {
+  id             String  @id @default(cuid())
+  eventBookingId String
+  description    String
+  qty            Decimal @db.Decimal(8, 2)
+  unitPrice      Decimal @db.Decimal(10, 2)
+  total          Decimal @db.Decimal(12, 2)
+  category       String
+
+  eventBooking EventBooking @relation(fields: [eventBookingId], references: [id], onDelete: Cascade)
+}
+
+// ─────────────────────────────────────────────────────────────
+// NIGHT AUDIT
+// ─────────────────────────────────────────────────────────────
+
+model NightAuditLog {
+  id               String           @id @default(cuid())
+  resortId         String
+  businessDate     DateTime
+  status           NightAuditStatus @default(PENDING)
+  startedAt        DateTime?
+  completedAt      DateTime?
+  failedAt         DateTime?
+  errorMessage     String?
+  rollbackCount    Int              @default(0)
+  runBy            String?
+  occupiedRooms    Int?
+  totalRooms       Int?
+  occupancyRate    Decimal?         @db.Decimal(5, 2)
+  adr              Decimal?         @db.Decimal(10, 2)
+  revPAR           Decimal?         @db.Decimal(10, 2)
+  arrivals         Int?
+  departures       Int?
+  noShows          Int?
+  inHouseGuests    Int?
+  roomRevenue      Decimal?         @db.Decimal(12, 2)
+  fbRevenue        Decimal?         @db.Decimal(12, 2)
+  spaRevenue       Decimal?         @db.Decimal(12, 2)
+  otherRevenue     Decimal?         @db.Decimal(12, 2)
+  totalRevenue     Decimal?         @db.Decimal(12, 2)
+  taxCollected     Decimal?         @db.Decimal(12, 2)
+  cashCollected    Decimal?         @db.Decimal(12, 2)
+  cardCollected    Decimal?         @db.Decimal(12, 2)
+  upiCollected     Decimal?         @db.Decimal(12, 2)
+  bankTransfer     Decimal?         @db.Decimal(12, 2)
+  totalCollected   Decimal?         @db.Decimal(12, 2)
+  roomChargesPosted Int?
+  mealChargesPosted Int?
+  taxesPosted      Int?
+
+  resort Resort @relation(fields: [resortId], references: [id], onDelete: Cascade)
+
+  @@unique([resortId, businessDate])
+  @@index([resortId, businessDate])
+}
+
+// ─────────────────────────────────────────────────────────────
+// NOTIFICATIONS & AUDIT LOG
+// ─────────────────────────────────────────────────────────────
+
+model Notification {
+  id         String           @id @default(cuid())
+  resortId   String
+  userId     String
+  type       NotificationType
+  title      String
+  body       String
+  isRead     Boolean          @default(false)
+  readAt     DateTime?
+  entityType String?
+  entityId   String?
+  createdAt  DateTime         @default(now())
+
+  resort Resort @relation(fields: [resortId], references: [id], onDelete: Cascade)
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, isRead])
+  @@index([resortId, createdAt])
+}
+
+model ActivityLog {
+  id         String   @id @default(cuid())
+  resortId   String
+  actorId    String?
+  actorName  String?
+  action     String
+  entityType String
+  entityId   String
+  before     Json?
+  after      Json?
+  ipAddress  String?
+  createdAt  DateTime @default(now())
+
+  resort Resort @relation(fields: [resortId], references: [id], onDelete: Cascade)
+  actor  User?  @relation(fields: [actorId], references: [id])
+
+  @@index([resortId, entityType, entityId])
+  @@index([resortId, createdAt])
+}
+
+model EmailTemplate {
+  id       String  @id @default(cuid())
+  resortId String
+  type     String
+  subject  String
+  bodyHtml String
+  isActive Boolean  @default(true)
+  updatedAt DateTime @updatedAt
+
+  resort Resort @relation(fields: [resortId], references: [id], onDelete: Cascade)
+
+  @@unique([resortId, type])
+}
+
+// ─────────────────────────────────────────────────────────────
+// GUEST EXPERIENCE PLATFORM
+// ─────────────────────────────────────────────────────────────
+
+model GuestCommunication {
+  id            String   @id @default(cuid())
+  resortId      String
+  guestId       String?
+  reservationId String?
+  channel       String   // EMAIL, SMS, WHATSAPP, APP_PUSH
+  direction     String   // OUTBOUND, INBOUND
+  type          String   // PRE_ARRIVAL, IN_STAY, POST_STAY, MARKETING, NPS
+  subject       String?
+  body          String
+  status        String   @default("SENT")  // SENT, DELIVERED, FAILED, READ
+  sentAt        DateTime @default(now())
+  readAt        DateTime?
+  errorMessage  String?
+
+  resort      Resort       @relation(fields: [resortId], references: [id], onDelete: Cascade)
+  guest       Guest?       @relation(fields: [guestId], references: [id])
+  reservation Reservation? @relation(fields: [reservationId], references: [id])
+
+  @@index([resortId, channel, sentAt])
+  @@index([guestId])
+  @@index([reservationId])
+}
+
+model DigitalCheckin {
+  id                String    @id @default(cuid())
+  resortId          String
+  reservationId     String    @unique
+  token             String    @unique @default(cuid())
+  status            String    @default("PENDING")  // PENDING, ID_UPLOADED, SIGNED, PAYMENT_DONE, COMPLETED
+  idDocumentUrl     String?
+  idVerified        Boolean   @default(false)
+  signatureUrl      String?
+  signedAt          DateTime?
+  paymentStatus     String?   // PENDING, PAID, WAIVED
+  guestIp           String?
+  userAgent         String?
+  completedAt       DateTime?
+  sentAt            DateTime  @default(now())
+  expiresAt         DateTime?
+
+  resort      Resort      @relation(fields: [resortId], references: [id], onDelete: Cascade)
+  reservation Reservation @relation(fields: [reservationId], references: [id], onDelete: Cascade)
+
+  @@index([resortId, status])
+  @@index([token])
+}
+
+model RoomKey {
+  id              String    @id @default(cuid())
+  resortId        String
+  reservationId   String
+  roomNumber      String
+  code            String    @unique @default(cuid())
+  type            String    @default("QR")  // QR, BLE
+  isActive        Boolean   @default(true)
+  validFrom       DateTime
+  validUntil      DateTime
+  lastUsedAt      DateTime?
+  revokedAt       DateTime?
+  revokedReason   String?
+  createdAt       DateTime  @default(now())
+
+  resort      Resort      @relation(fields: [resortId], references: [id], onDelete: Cascade)
+  reservation Reservation @relation(fields: [reservationId], references: [id], onDelete: Cascade)
+
+  @@index([resortId, isActive])
+  @@index([code])
+  @@index([reservationId])
+}
+
+model ReviewRequest {
+  id            String    @id @default(cuid())
+  resortId      String
+  reservationId String    @unique
+  guestId       String?
+  token         String    @unique @default(cuid())
+  sentAt        DateTime  @default(now())
+  reminderSentAt DateTime?
+  respondedAt   DateTime?
+  nps           Int?      // 0-10 Net Promoter Score
+  rating        Decimal?  @db.Decimal(3, 1)  // 0-5 stars
+  reviewTitle   String?
+  reviewText    String?
+  isPublic      Boolean   @default(false)
+  platform      String?   // TRIPADVISOR, GOOGLE, INTERNAL
+  response      String?   // Hotel response to review
+  respondedBy   String?
+  createdAt     DateTime  @default(now())
+
+  resort      Resort      @relation(fields: [resortId], references: [id], onDelete: Cascade)
+  reservation Reservation @relation(fields: [reservationId], references: [id], onDelete: Cascade)
+  guest       Guest?      @relation(fields: [guestId], references: [id])
+
+  @@index([resortId, respondedAt])
+  @@index([token])
+}
+
+model LoyaltyReward {
+  id              String   @id @default(cuid())
+  resortId        String
+  name            String
+  description     String?
+  category        String   // FREE_NIGHT, SPA_TREATMENT, DINING, UPGRADE, AMENITY, DISCOUNT, OTHER
+  pointsCost      Int
+  limitPerGuest   Int?
+  validityDays    Int      @default(365)
+  imageUrl        String?
+  isActive        Boolean  @default(true)
+  totalRedeemed   Int      @default(0)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  resort       Resort             @relation(fields: [resortId], references: [id], onDelete: Cascade)
+  redemptions  LoyaltyRedemption[]
+
+  @@index([resortId, isActive])
+}
+
+model LoyaltyRedemption {
+  id         String   @id @default(cuid())
+  resortId   String
+  guestId    String
+  rewardId   String
+  pointsUsed Int
+  status     String   @default("CONFIRMED")  // PENDING, CONFIRMED, CANCELLED, USED
+  expiresAt  DateTime?
+  usedAt     DateTime?
+  notes      String?
+  createdAt  DateTime @default(now())
+
+  resort  Resort       @relation(fields: [resortId], references: [id], onDelete: Cascade)
+  guest   Guest        @relation(fields: [guestId], references: [id])
+  reward  LoyaltyReward @relation(fields: [rewardId], references: [id])
+
+  @@index([resortId, guestId])
+  @@index([rewardId])
+}
+
+model ConciergeRecommendation {
+  id          String   @id @default(cuid())
+  resortId    String
+  category    String   // DINING, ACTIVITY, SHOPPING, TRANSPORT, SIGHTSEEING, WELLNESS, NIGHTLIFE, OTHER
+  name        String
+  description String?
+  address     String?
+  distance    String?
+  website     String?
+  phone       String?
+  imageUrl    String?
+  rating      Decimal? @db.Decimal(3, 1)
+  priceRange  String?  // $, $$, $$$, $$$$
+  tags        String[]
+  isActive    Boolean  @default(true)
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  resort Resort @relation(fields: [resortId], references: [id], onDelete: Cascade)
+
+  @@index([resortId, category, isActive])
+}
+
+model GuestMessage {
+  id            String   @id @default(cuid())
+  resortId      String
+  reservationId String
+  guestId       String?
+  staffId       String?
+  direction     String   // INBOUND, OUTBOUND
+  channel       String   @default("APP")  // APP, SMS, WHATSAPP
+  content       String
+  isRead        Boolean  @default(false)
+  readAt        DateTime?
+  createdAt     DateTime @default(now())
+
+  resort      Resort       @relation(fields: [resortId], references: [id], onDelete: Cascade)
+  reservation Reservation  @relation(fields: [reservationId], references: [id], onDelete: Cascade)
+  guest       Guest?       @relation(fields: [guestId], references: [id])
+
+  @@index([resortId, reservationId, createdAt])
+  @@index([reservationId])
+}
+
+// ─────────────────────────────────────────────────────────────
+// REVENUE MANAGEMENT
+// ─────────────────────────────────────────────────────────────
+
+model CompetitorRate {
+  id             String   @id @default(cuid())
+  resortId       String
+  competitorName String
+  competitorUrl  String?
+  roomCategory   String?        // comparable room description
+  date           DateTime @db.Date
+  rate           Decimal  @db.Decimal(10, 2)
+  mealPlan       String?        // RO, BB, HB, FB
+  source         String   @default("MANUAL")   // MANUAL, SCRAPER
+  notes          String?
+  createdAt      DateTime @default(now())
+
+  resort Resort @relation(fields: [resortId], references: [id], onDelete: Cascade)
+
+  @@index([resortId, date])
+  @@index([resortId, competitorName])
+}
+
+model DynamicPricingSuggestion {
+  id            String   @id @default(cuid())
+  resortId      String
+  roomTypeId    String
+  date          DateTime @db.Date
+  currentRate   Decimal  @db.Decimal(10, 2)
+  suggestedRate Decimal  @db.Decimal(10, 2)
+  changePercent Decimal  @db.Decimal(5, 2)    // positive = increase
+  reason        String   // HIGH_DEMAND | LOW_OCCUPANCY | COMPETITOR_UNDERCUT | WEEKEND_BOOST
+  confidence    Int      @default(80)
+  status        String   @default("PENDING")  // PENDING | APPLIED | DISMISSED
+  appliedAt     DateTime?
+  appliedBy     String?
+  generatedAt   DateTime @default(now())
+
+  resort   Resort   @relation(fields: [resortId], references: [id], onDelete: Cascade)
+  roomType RoomType @relation(fields: [roomTypeId], references: [id], onDelete: Cascade)
+
+  @@unique([resortId, roomTypeId, date])
+  @@index([resortId, date, status])
+}
+
+model DemandForecast {
+  id                   String   @id @default(cuid())
+  resortId             String
+  date                 DateTime @db.Date
+  forecastedOccupancy  Decimal  @db.Decimal(5, 2)
+  forecastedADR        Decimal? @db.Decimal(10, 2)
+  forecastedRevPAR     Decimal? @db.Decimal(10, 2)
+  forecastedRoomNights Int?
+  confidence           Int      @default(70)
+  factors              Json?
+  isManualOverride     Boolean  @default(false)
+  generatedAt          DateTime @default(now())
+
+  resort Resort @relation(fields: [resortId], references: [id], onDelete: Cascade)
+
+  @@unique([resortId, date])
+  @@index([resortId, date])
+}
+
+// ─────────────────────────────────────────────────────────────
+// CHANNEL MANAGER
+// ─────────────────────────────────────────────────────────────
+
+enum OtaChannelCode {
+  BOOKING_COM
+  EXPEDIA
+  AIRBNB
+  AGODA
+  MAKEMYTRIP
+  HOTELS_COM
+  TRIVAGO
+  GOIBIBO
+  CLEARTRIP
+  GDS_SABRE
+  GDS_AMADEUS
+  CUSTOM
+}
+
+enum ChannelSyncStatus {
+  IDLE
+  SYNCING
+  SUCCESS
+  FAILED
+  PARTIAL
+}
+
+enum RestrictionType {
+  MIN_LOS
+  MAX_LOS
+  CLOSE_TO_ARRIVAL
+  CLOSE_TO_DEPARTURE
+  STOP_SELL
+}
+
+model ChannelConnection {
+  id              String            @id @default(cuid())
+  resortId        String
+  channelCode     OtaChannelCode
+  channelName     String
+  logoUrl         String?
+  isActive        Boolean           @default(false)
+  credentials     Json?
+  hotelId         String?
+  propertyId      String?
+  lastSyncAt      DateTime?
+  lastSyncStatus  ChannelSyncStatus @default(IDLE)
+  lastSyncMessage String?
+  autoSync        Boolean           @default(true)
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+
+  resort       Resort               @relation(fields: [resortId], references: [id], onDelete: Cascade)
+  roomMappings ChannelRoomMapping[]
+  rateMappings ChannelRateMapping[]
+  restrictions ChannelRestriction[]
+  syncLogs     ChannelSyncLog[]
+  performance  ChannelPerformance[]
+
+  @@unique([resortId, channelCode])
+  @@index([resortId, isActive])
+}
+
+model ChannelRoomMapping {
+  id                  String   @id @default(cuid())
+  channelConnectionId String
+  roomTypeId          String
+  otaRoomTypeId       String
+  otaRoomTypeName     String?
+  isActive            Boolean  @default(true)
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  channelConnection ChannelConnection @relation(fields: [channelConnectionId], references: [id], onDelete: Cascade)
+  roomType          RoomType          @relation(fields: [roomTypeId], references: [id], onDelete: Cascade)
+
+  @@unique([channelConnectionId, roomTypeId])
+  @@index([channelConnectionId])
+}
+
+model ChannelRateMapping {
+  id                  String   @id @default(cuid())
+  channelConnectionId String
+  ratePlanId          String
+  otaRatePlanId       String
+  otaRatePlanName     String?
+  markupPercent       Decimal  @default(0) @db.Decimal(5, 2)
+  isActive            Boolean  @default(true)
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  channelConnection ChannelConnection @relation(fields: [channelConnectionId], references: [id], onDelete: Cascade)
+  ratePlan          RatePlan          @relation(fields: [ratePlanId], references: [id], onDelete: Cascade)
+
+  @@unique([channelConnectionId, ratePlanId])
+  @@index([channelConnectionId])
+}
+
+model ChannelRestriction {
+  id                  String          @id @default(cuid())
+  resortId            String
+  channelConnectionId String?
+  roomTypeId          String?
+  type                RestrictionType
+  value               Int?
+  startDate           DateTime
+  endDate             DateTime
+  daysOfWeek          DayOfWeek[]     @default([MONDAY, TUESDAY, WEDNESDAY, THURSDAY, FRIDAY, SATURDAY, SUNDAY])
+  isActive            Boolean         @default(true)
+  createdAt           DateTime        @default(now())
+  updatedAt           DateTime        @updatedAt
+
+  resort            Resort             @relation(fields: [resortId], references: [id], onDelete: Cascade)
+  channelConnection ChannelConnection? @relation(fields: [channelConnectionId], references: [id])
+  roomType          RoomType?          @relation(fields: [roomTypeId], references: [id])
+
+  @@index([resortId, startDate, endDate])
+  @@index([channelConnectionId])
+}
+
+model ChannelSyncLog {
+  id                  String            @id @default(cuid())
+  channelConnectionId String
+  syncType            String
+  status              ChannelSyncStatus
+  message             String?
+  roomsUpdated        Int               @default(0)
+  datesUpdated        Int               @default(0)
+  errorCount          Int               @default(0)
+  duration            Int?
+  createdAt           DateTime          @default(now())
+
+  channelConnection ChannelConnection @relation(fields: [channelConnectionId], references: [id], onDelete: Cascade)
+
+  @@index([channelConnectionId, createdAt])
+}
+
+model ChannelPerformance {
+  id                  String   @id @default(cuid())
+  resortId            String
+  channelConnectionId String
+  date                DateTime @db.Date
+  roomNightsSold      Int      @default(0)
+  revenue             Decimal  @default(0) @db.Decimal(12, 2)
+  cancellations       Int      @default(0)
+  adr                 Decimal  @default(0) @db.Decimal(10, 2)
+  revPar              Decimal  @default(0) @db.Decimal(10, 2)
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  resort            Resort            @relation(fields: [resortId], references: [id], onDelete: Cascade)
+  channelConnection ChannelConnection @relation(fields: [channelConnectionId], references: [id], onDelete: Cascade)
+
+  @@unique([channelConnectionId, date])
+  @@index([resortId, date])
+}
+
+model OverbookingProtection {
+  id         String   @id @default(cuid())
+  resortId   String
+  roomTypeId String?
+  buffer     Int      @default(0)
+  isActive   Boolean  @default(true)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  resort   Resort    @relation(fields: [resortId], references: [id], onDelete: Cascade)
+  roomType RoomType? @relation(fields: [roomTypeId], references: [id])
+
+  @@unique([resortId, roomTypeId])
+  @@index([resortId])
+}
+
+// ─────────────────────────────────────────────────────────────
+// BOOKING ENGINE
+// ─────────────────────────────────────────────────────────────
+
+enum PromoCodeType {
+  PERCENTAGE
+  FIXED_AMOUNT
+  FREE_NIGHT
+}
+
+enum BookingSessionStatus {
+  ACTIVE
+  PAYMENT_PENDING
+  COMPLETED
+  ABANDONED
+  EXPIRED
+}
+
+model PromoCode {
+  id                    String        @id @default(cuid())
+  resortId              String
+  code                  String
+  type                  PromoCodeType
+  value                 Decimal       @db.Decimal(10, 2)
+  description           String?
+  minStayNights         Int?
+  minAmount             Decimal?      @db.Decimal(10, 2)
+  maxUses               Int?
+  usedCount             Int           @default(0)
+  validFrom             DateTime
+  validUntil            DateTime
+  applicableRoomTypeIds String[]      @default([])
+  isActive              Boolean       @default(true)
+  createdAt             DateTime      @default(now())
+  updatedAt             DateTime      @updatedAt
+
+  resort          Resort           @relation(fields: [resortId], references: [id], onDelete: Cascade)
+  bookingSessions BookingSession[]
+
+  @@unique([resortId, code])
+  @@index([resortId, isActive])
+}
+
+model BookingSession {
+  id                     String               @id @default(cuid())
+  resortId               String
+  sessionToken           String               @unique @default(cuid())
+  checkIn                DateTime
+  checkOut               DateTime
+  nights                 Int
+  adults                 Int                  @default(1)
+  children               Int                  @default(0)
+  selectedRoomTypeId     String?
+  selectedRoomTypeName   String?
+  selectedRatePlanId     String?
+  extras                 Json?
+  guestFirstName         String?
+  guestLastName          String?
+  guestEmail             String?
+  guestPhone             String?
+  guestNationality       String?
+  specialRequests        String?
+  promoCodeId            String?
+  promoCodeText          String?
+  subtotal               Decimal?             @db.Decimal(10, 2)
+  discountAmount         Decimal?             @db.Decimal(10, 2)
+  taxAmount              Decimal?             @db.Decimal(10, 2)
+  total                  Decimal?             @db.Decimal(10, 2)
+  stripePaymentIntentId  String?
+  stripeClientSecret     String?
+  status                 BookingSessionStatus @default(ACTIVE)
+  completedReservationId String?
+  recoveryEmailSentAt    DateTime?
+  lastActivityAt         DateTime             @default(now())
+  createdAt              DateTime             @default(now())
+  updatedAt              DateTime             @updatedAt
+
+  resort    Resort     @relation(fields: [resortId], references: [id], onDelete: Cascade)
+  promoCode PromoCode? @relation(fields: [promoCodeId], references: [id])
+
+  @@index([resortId, status])
+  @@index([guestEmail])
+  @@index([lastActivityAt])
+  @@index([stripePaymentIntentId])
+}
